@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <title>Products | FashNex</title>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav__header">
+      <div class="nav__logo">
+        <a href="index.html" class="logo">FashNex</a>
+      </div>
+      <div class="nav__menu__btn" id="menu-btn">
+        <i class="ri-menu-line"></i>
+      </div>
+    </div>
+
+    <ul class="nav__links" id="nav-links">
+      <li><a href="index.html#home">Home</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#Men">Men</a></li>
+      <li><a href="index.html#Woman">Women</a></li>
+      <li><a href="index.html#Accessories">Accessories</a></li>
+
+      <li><a href="login.html" class="login-btn">Login</a></li>
+      <li><a href="signup.html" class="signup-btn">Signup</a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE LAYOUT -->
+  <section class="products-layout">
+
+    <!-- ⭐ FILTER SIDEBAR -->
+    <aside class="filter-box">
+
+      <h3>Filters</h3>
+
+      <h4>Search</h4>
+      <input id="searchBox" type="text" placeholder="Search products..." />
+
+      <h4>Sort By</h4>
+      <select id="sortSelect">
+        <option value="default">Default</option>
+        <option value="low-high">Price: Low → High</option>
+        <option value="high-low">Price: High → Low</option>
+      </select>
+
+      <h4>Price Range</h4>
+      <input type="range" id="priceRange" min="0" max="7000" value="7000">
+      <p id="rangeValue">Up to ₹7000</p>
+
+      <h4>Category</h4>
+      <select id="categorySelect">
+        <option value="all">All</option>
+        <option value="new">New Arrivals</option>
+        <option value="men">Men</option>
+        <option value="women">Women</option>
+        <option value="accessories">Accessories</option>
+      </select>
+
+    </aside>
+
+    <!-- ⭐ PRODUCT LIST -->
+    <div class="products-content">
+      <h2 id="category-title" class="section__header">Products</h2>
+      <div id="all-products" class="product__grid"></div>
+    </div>
+
+  </section>
+
+  <script src="JS/main.js"></script>
+
+  <!-- ⭐ FILTER + SORT + SEARCH LOGIC -->
+  <script>
+    // DATASET (same as homepage)
+    const products = {
+      new: [
+        { name: "Essential T-Shirt", price: 500, img: "assets/product-1.jpeg" },
+        { name: "Baggy Jeans", price: 2500, img: "assets/product-2.jpeg" },
+        { name: "Knit Sweater", price: 1200, img: "assets/product-3.jpeg" },
+        { name: "Leather Handbag", price: 4000, img: "assets/product-4.jpeg" },
+        { name: "Summer Dress", price: 3000, img: "assets/product-5.jpeg" },
+        { name: "Denim Skirt", price: 2300, img: "assets/product-6.jpg" }
+      ],
+
+      men: [
+        { name: "Tailored Blazer", price: 5500, img: "assets/men-1.jpg" },
+        { name: "Classic Leather Wallet", price: 1500, img: "assets/men-2.jpg" },
+        { name: "Slim Fit Chinos", price: 2200, img: "assets/men-3.jpg" },
+        { name: "Crew Neck Sweater", price: 1700, img: "assets/men-4.jpg" }
+      ],
+
+      women: [
+        { name: "High-Waist Pants", price: 2800, img: "assets/woman-1.jpg" },
+        { name: "Silk Cami Top", price: 1600, img: "assets/woman-2.jpg" },
+        { name: "Pencil Skirt", price: 2100, img: "assets/woman-3.jpg" },
+        { name: "Trench Coat", price: 6200, img: "assets/woman-4.jpg" }
+      ],
+
+      accessories: [
+        { name: "Silver Necklace", price: 900, img: "assets/acc-1.jpg" },
+        { name: "Sunglasses", price: 1200, img: "assets/acc-2.jpg" },
+        { name: "Leather Tote Bag", price: 4500, img: "assets/acc-3.jpg" },
+        { name: "Wool Beanie", price: 700, img: "assets/acc-4.jpg" },
+        { name: "Cap", price: 700, img: "assets/acc-5.jpg" },
+        { name: "Scrunchies", price: 700, img: "assets/acc-6.jpg" }
+      ]
+    };
+
+    // Read category from URL
+    const params = new URLSearchParams(window.location.search);
+    const category = params.get("category") || "new";
+
+    const displayedProducts = [...products[category]]; // copy of original
+    const listDiv = document.getElementById("all-products");
+
+    function renderProducts(list) {
+      listDiv.innerHTML = "";
+      list.forEach(item => {
+        listDiv.innerHTML += `
+          <div class="product__card" onclick="openProduct('${item.name}', '${item.price}', '${item.img}')">
+            <h4>${item.name}</h4>
+            <p>₹${item.price}</p>
+            <img src="${item.img}">
+          </div>
+        `;
+      });
+    }
+
+    renderProducts(displayedProducts);
+
+    // ⭐ SEARCH PRODUCT
+    document.getElementById("searchBox").addEventListener("keyup", (e) => {
+      const text = e.target.value.toLowerCase();
+      const filtered = displayedProducts.filter(p => p.name.toLowerCase().includes(text));
+      renderProducts(filtered);
+    });
+
+    // ⭐ SORT PRODUCTS
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+
+      let sorted = [...displayedProducts];
+
+      if (val === "low-high") sorted.sort((a,b) => a.price - b.price);
+      if (val === "high-low") sorted.sort((a,b) => b.price - a.price);
+
+      renderProducts(sorted);
+    });
+
+    // ⭐ PRICE FILTER
+    document.getElementById("priceRange").addEventListener("input", (e) => {
+      const limit = parseInt(e.target.value);
+      document.getElementById("rangeValue").textContent = `Up to ₹${limit}`;
+      const filtered = displayedProducts.filter(p => p.price <= limit);
+      renderProducts(filtered);
+    });
+
+    // ⭐ CATEGORY DROPDOWN REDIRECT
+    document.getElementById("categorySelect").addEventListener("change", (e) => {
+      const cat = e.target.value;
+      window.location.href = `products.html?category=${cat}`;
+    });
+  </script>
+
+</body>
+</html>

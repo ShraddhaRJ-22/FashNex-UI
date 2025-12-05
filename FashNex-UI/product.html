@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <title>Product Details | FashNex</title>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav__header">
+      <div class="nav__logo nav-back">
+        <i class="ri-arrow-left-line back-icon" onclick="history.back()"></i>
+        <a href="index.html" class="logo">FashNex</a>
+      </div>
+      <div class="nav__menu__btn" id="menu-btn">
+        <i class="ri-menu-line"></i>
+      </div>
+    </div>
+
+    <ul class="nav__links" id="nav-links">
+      <li><a href="index.html#home">Home</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#Men">Men</a></li>
+      <li><a href="index.html#Woman">Women</a></li>
+      <li><a href="index.html#Accessories">Accessories</a></li>
+      <li><a href="login.html" class="login-btn">Login</a></li>
+      <li><a href="signup.html" class="signup-btn">Signup</a></li>
+    </ul>
+  </nav>
+
+  <!-- PRODUCT SECTION -->
+  <section class="section__container product-detail">
+    <div class="product-detail-img">
+      <img id="p-img" src="" alt="product">
+    </div>
+
+    <div class="product-detail-info">
+      <h2 id="p-name"></h2>
+      <p id="p-price"></p>
+
+      <p class="product-desc">
+        Discover premium quality and everyday comfort with this piece from FashNex.
+      </p>
+
+      <div class="product-buttons">
+        <button class="add-cart-btn">Add to Cart</button>
+        <button class="wishlist-btn">Add to Wishlist</button>
+      </div>
+
+      <button class="similar-btn" onclick="showSimilarProducts()">Similar Products</button>
+    </div>
+  </section>
+
+  <!-- SIMILAR PRODUCTS -->
+  <section class="section__container" id="similar-section" style="display:none;">
+    <h2 class="section__header">Similar Products</h2>
+    <div class="product__grid" id="similar-products"></div>
+  </section>
+
+  <script src="JS/main.js"></script>
+
+  <script>
+    // Load product from localStorage
+    document.getElementById("p-name").textContent = localStorage.getItem("productName");
+    document.getElementById("p-price").textContent = "₹" + localStorage.getItem("productPrice");
+    document.getElementById("p-img").src = localStorage.getItem("productImage");
+
+    // Similar Products
+    function showSimilarProducts() {
+      const similarSection = document.getElementById("similar-section");
+      const container = document.getElementById("similar-products");
+
+      similarSection.style.display = "block";
+      container.innerHTML = "";
+
+      const similarData = [
+        { name: "Printed Tee", price: 450, img: "assets/product-1.jpeg" },
+        { name: "Casual Fit Shirt", price: 999, img: "assets/men-3.jpg" },
+        { name: "Slim Denim", price: 1500, img: "assets/product-2.jpeg" }
+      ];
+
+      similarData.forEach(item => {
+        container.innerHTML += `
+          <div class="product__card"
+               onclick="openProduct('${item.name}', '${item.price}', '${item.img}')">
+            <img src="${item.img}">
+            <h4>${item.name}</h4>
+            <p>₹${item.price}</p>
+          </div>
+        `;
+      });
+    }
+  </script>
+
+</body>
+</html>
